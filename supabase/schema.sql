@@ -1,4 +1,4 @@
--- Week-one versioned read model. Apply to a new Supabase project only.
+-- Database initialization schema. Apply to a new Supabase project only.
 begin;
 
 create table if not exists public.model_versions (

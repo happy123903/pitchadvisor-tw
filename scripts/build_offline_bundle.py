@@ -106,7 +106,7 @@ powershell -ExecutionPolicy Bypass -File scripts/Start-Offline.ps1 -PythonExe "C
                 'api_base_url': '/api', 'host': '127.0.0.1', 'default_port': 8765,
                 'files_sha256': files}
     (stage / 'OFFLINE_MANIFEST.json').write_bytes((json.dumps(manifest, ensure_ascii=False, indent=2) + '\n').encode('utf-8'))
-    output = ROOT / 'deliverables/PitchAdvisor_Offline.zip'
+    output = ROOT / 'local-only/deliverables/PitchAdvisor_Offline.zip'
     output.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(output, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
         for path in sorted(stage.rglob('*')):

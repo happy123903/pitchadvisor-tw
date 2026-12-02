@@ -40,6 +40,7 @@ secrets/
 *.dump
 # Local-only archive, reports, test sources and private input
 /local-only/
+/deliverables/
 /docs/
 /tests/
 /test/

@@ -46,7 +46,7 @@ def owned_processes(record):
 
 
 def package_checks():
-    path = ROOT / 'deliverables/PitchAdvisor_Offline.zip'
+    path = ROOT / 'local-only/deliverables/PitchAdvisor_Offline.zip'
     credentials = dotenv_values(ROOT / 'local-only/.env') if (ROOT / 'local-only/.env').exists() else {}
     private_values = [str(credentials[k]).encode('utf-8') for k in
                       ['SUPABASE_URL', 'SUPABASE_SECRET_KEY', 'SUPABASE_SERVICE_ROLE_KEY', 'SUPABASE_ANON_KEY']

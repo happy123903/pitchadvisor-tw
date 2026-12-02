@@ -122,7 +122,7 @@ Log loss 衡量機率預測品質，越低越好；Top-1／Top-2 分別表示真
 | [web/](web/) | 互動式分析介面 |
 | [artifacts/](artifacts/) | 推論模型、完整性校驗與公開評估資料 |
 | [scripts/](scripts/) | 資料處理、模型建置、驗證與維護工具 |
-| [supabase/](supabase/) | 資料庫結構與遷移 |
+| [supabase/](supabase/) | 資料庫初始化結構（[schema.sql](supabase/schema.sql)） |
 
 ## 資料授權
 
