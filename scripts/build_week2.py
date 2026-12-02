@@ -22,7 +22,7 @@ def main():
     if min(args.threads, args.epochs, args.rounds) < 1:
         parser.error('Training budgets must be positive')
     suffix = '-smoke' if args.smoke else ''
-    run(ROOT, ROOT / f'artifacts/week2{suffix}', ROOT / ('docs/week2/smoke' if args.smoke else 'docs/week2'),
+    run(ROOT, ROOT / f'artifacts/week2{suffix}', ROOT / ('local-only/docs/week2/smoke' if args.smoke else 'local-only/docs/week2'),
         smoke=args.smoke, threads=args.threads, epochs=args.epochs, rounds=args.rounds)
 
 

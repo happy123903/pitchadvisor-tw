@@ -19,16 +19,14 @@ RUNTIME_FILES = [
     'src/week2_features.py', 'src/week2_model.py',
     'scripts/serve_offline.py', 'scripts/Start-Offline.ps1', 'scripts/Stop-Offline.ps1',
     'artifacts/week2/model.json', 'artifacts/week2/manifest.json', 'requirements-lock.txt',
-    'docs/week1/data_audit.json', 'docs/week3/final_evaluation_public.json',
-    'docs/week3/FINAL_RESULTS.md', 'docs/week3/final_test_summary.png',
-    'docs/week3/final_evaluation.json', 'docs/week3/freeze_before_final_test.json',
-    'docs/week3/OFFLINE_GUIDE.md', 'docs/sources/REBas-LICENSE',
+    'artifacts/public/data_audit.json', 'artifacts/public/final_evaluation_public.json',
+    'licenses/REBas-LICENSE',
 ]
 
 
 def checked_remove(path, expected):
     resolved = Path(path).resolve()
-    if resolved != Path(expected).resolve() or not resolved.is_relative_to((ROOT / '.cache').resolve()):
+    if resolved != Path(expected).resolve() or not resolved.is_relative_to((ROOT / 'local-only/.cache').resolve()):
         raise ValueError('Refusing to clear an unexpected staging directory')
     if resolved.exists():
         shutil.rmtree(resolved)
@@ -41,9 +39,9 @@ def build_frontend():
     if not npm:
         raise RuntimeError('npm is required to compile the offline frontend')
     subprocess.run([npm, '--prefix', str(ROOT / 'web'), 'run', 'build'], cwd=ROOT, env=env, check=True)
-    target = ROOT / '.cache/offline-web'
-    checked_remove(target, ROOT / '.cache/offline-web')
-    shutil.copytree(ROOT / 'web/dist', target)
+    target = ROOT / 'local-only/.cache/offline-web'
+    checked_remove(target, ROOT / 'local-only/.cache/offline-web')
+    shutil.copytree(ROOT / 'local-only/web/dist', target)
     return target
 
 
@@ -61,8 +59,8 @@ def assemble(web_dir):
     cases = json.loads((web_dir / 'demo/cases.json').read_text(encoding='utf-8'))
     if cases['bundle_sha256'] != FROZEN_SHA256:
         raise ValueError('Fixed demo cases and packaged model disagree')
-    stage = ROOT / '.cache/offline-bundle/PitchAdvisor_Offline'
-    checked_remove(stage, ROOT / '.cache/offline-bundle/PitchAdvisor_Offline')
+    stage = ROOT / 'local-only/.cache/offline-bundle/PitchAdvisor_Offline'
+    checked_remove(stage, ROOT / 'local-only/.cache/offline-bundle/PitchAdvisor_Offline')
     stage.mkdir(parents=True)
     for name in RUNTIME_FILES:
         source = ROOT / name
@@ -87,9 +85,8 @@ powershell -ExecutionPolicy Bypass -File scripts/Start-Offline.ps1 -PythonExe "C
 停止：`powershell -ExecutionPolicy Bypass -File scripts/Stop-Offline.ps1`。
 前景執行也可用：`<Python路徑> scripts/serve_offline.py --port 8765`，按 Ctrl+C 結束。
 
-完整準備、版本查核與斷網演練：[OFFLINE_GUIDE.md](docs/week3/OFFLINE_GUIDE.md)。
-資料來源：Rebas 野球革命 Open Data（ODC-By），授權副本位於 docs/sources/REBas-LICENSE。
-模型與最終測試限制請閱讀 docs/week3/FINAL_RESULTS.md。
+資料來源：Rebas 野球革命 Open Data（ODC-By），授權副本位於 licenses/REBas-LICENSE。
+模型結果為歷史觀測分析，不保證實戰效果；最終測試摘要位於 artifacts/public/final_evaluation_public.json。
 '''
     (stage / 'README.md').write_bytes(readme.encode('utf-8'))
     files = {}
@@ -120,7 +117,9 @@ powershell -ExecutionPolicy Bypass -File scripts/Start-Offline.ps1 -PythonExe "C
               'staging_directory': str(stage.relative_to(ROOT)), 'files': len(files) + 1,
               'bundle_sha256': FROZEN_SHA256, 'python_runtime_included': False,
               'dependencies_included': False, 'credentials_included': False}
-    (ROOT / 'docs/week3/offline_package.json').write_bytes((json.dumps(result, ensure_ascii=False, indent=2) + '\n').encode('utf-8'))
+    report = ROOT / 'local-only/reports/offline_package.json'
+    report.parent.mkdir(parents=True, exist_ok=True)
+    report.write_bytes((json.dumps(result, ensure_ascii=False, indent=2) + '\n').encode('utf-8'))
     print(json.dumps(result, ensure_ascii=False))
     return result
 
@@ -129,4 +128,4 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--skip-build', action='store_true', help='Package the previously prepared .cache/offline-web')
     args = parser.parse_args()
-    assemble(ROOT / '.cache/offline-web' if args.skip_build else build_frontend())
+    assemble(ROOT / 'local-only/.cache/offline-web' if args.skip_build else build_frontend())

@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--bundle-dir', default='artifacts/week2')
-    parser.add_argument('--output', default='docs/week2/supabase_verification.json')
+    parser.add_argument('--output', default='local-only/docs/week2/supabase_verification.json')
     args = parser.parse_args()
     directory = ROOT / args.bundle_dir
     local_raw = (directory / 'model.json').read_bytes()
@@ -23,7 +23,7 @@ def main():
     manifest = json.loads((directory / 'manifest.json').read_bytes())
     checksum = hashlib.sha256(local_raw).hexdigest()
     assert manifest['sha256'] == checksum
-    load_dotenv(ROOT / '.env')
+    load_dotenv(ROOT / 'local-only/.env')
     url, secret = os.environ['SUPABASE_URL'].rstrip('/'), os.environ['SUPABASE_SECRET_KEY']
     headers = {'apikey': secret}
     if not secret.startswith('sb_secret_'):

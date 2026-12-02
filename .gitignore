@@ -40,3 +40,9 @@ secrets/
 *.db
 *.bak
 *.dump
+# Local-only archive, reports, test sources and private input
+/local-only/
+/docs/
+/tests/
+/test/
+/web/tests/

@@ -3,7 +3,7 @@ $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
 $pythonExe = Join-Path $projectRoot '.venv\Scripts\python.exe'
 $viteEntry = Join-Path $projectRoot 'web\node_modules\vite\bin\vite.js'
-$cachePath = Join-Path $projectRoot '.cache'
+$cachePath = Join-Path $projectRoot 'local-only/.cache'
 New-Item -ItemType Directory -Path $cachePath -Force | Out-Null
 if (-not (Test-Path -LiteralPath $pythonExe)) { throw 'Run uv sync first (see README.md).' }
 if (-not (Test-Path -LiteralPath $viteEntry)) { throw 'Run npm install in web first.' }

@@ -14,8 +14,8 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-RAW = ROOT / 'data' / 'raw'
-SOURCES = ROOT / 'docs' / 'sources'
+RAW = ROOT / 'local-only/data/raw'
+SOURCES = ROOT / 'local-only/docs/sources'
 ARTICLE = 'https://blog.rebas.tw/articles/4136'
 REPO = 'https://api.github.com/repos/rebas-tw/rebas.tw-open-data'
 ASSETS = {

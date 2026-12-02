@@ -20,7 +20,7 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--api-url',default='https://pitchadvisor-api.onrender.com')
     parser.add_argument('--frontend-url',default='https://happy123903.github.io/pitchadvisor-tw/')
-    parser.add_argument('--output',default='docs/week3/deployment_verification.json')
+    parser.add_argument('--output',default='local-only/docs/week3/deployment_verification.json')
     args=parser.parse_args()
     report=verify(args.api_url,'week2-sequence-v1',args.frontend_url)
     manifest=json.loads((ROOT/'artifacts/week2/manifest.json').read_bytes())

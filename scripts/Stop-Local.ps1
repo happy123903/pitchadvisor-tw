@@ -1,6 +1,6 @@
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
-$pidFile = Join-Path $projectRoot '.cache\local-servers.json'
+$pidFile = Join-Path $projectRoot 'local-only/.cache\local-servers.json'
 if (-not (Test-Path -LiteralPath $pidFile)) { Write-Output 'No owned local server record.'; exit 0 }
 $record = Get-Content -LiteralPath $pidFile -Raw -Encoding UTF8 | ConvertFrom-Json
 if ($record.root -ne $projectRoot) { throw 'Server record belongs to a different project.' }

@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-os.environ.setdefault('MPLCONFIGDIR',str(ROOT/'.cache/matplotlib'))
+os.environ.setdefault('MPLCONFIGDIR',str(ROOT/'local-only/.cache/matplotlib'))
 sys.path.insert(0,str(ROOT))
 sys.stdout.reconfigure(encoding='utf-8')
 
@@ -27,11 +27,11 @@ def write_json(path, obj):
 
 
 def main():
-    processed, docs, bundle = ROOT/'data/processed', ROOT/'docs/week1', ROOT/'artifacts/baseline'
+    processed, docs, bundle = ROOT/'local-only/data/processed', ROOT/'local-only/docs/week1', ROOT/'artifacts/baseline'
     for path in [processed,docs,bundle]:
         path.mkdir(parents=True,exist_ok=True)
     print('Flattening original game files ...',flush=True)
-    pitches,games,identities,audit = flatten(ROOT/'data/raw')
+    pitches,games,identities,audit = flatten(ROOT/'local-only/data/raw')
     games,split_info = split_games(games)
     pitches = pitches.merge(games[['game_id','split']],on='game_id',validate='many_to_one')
     pitches.to_parquet(processed/'pitches.parquet',index=False)
@@ -79,6 +79,7 @@ def main():
             'Week-one prediction is pitcher/count baseline; batter and sequence modeling are scheduled for week two.',
         ]}
     write_json(docs/'data_audit.json',summary)
+    write_json(ROOT/'artifacts/public/data_audit.json',summary)
     write_json(docs/'split_manifest.json',{'policy':split_info,'games':games[['game_id','date','split']].to_dict('records')})
     pd.DataFrame(yearly).to_csv(docs/'yearly_quality.csv',index=False,encoding='utf-8-sig')
     train.groupby(['stadium'],dropna=False).agg(pitches=('game_id','size'),coordinate_missing=('coord_x',lambda x: x.isna().mean())).to_csv(docs/'training_stadium_quality.csv',encoding='utf-8-sig')

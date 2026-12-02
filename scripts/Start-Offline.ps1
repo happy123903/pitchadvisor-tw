@@ -5,7 +5,7 @@ if (-not $PythonExe) { $PythonExe = Join-Path $projectRoot '.venv\Scripts\python
 if (-not (Test-Path -LiteralPath $PythonExe -PathType Leaf)) { throw 'Provide -PythonExe pointing to Python 3.12 with the runtime dependencies already installed.' }
 $pythonPath = (Resolve-Path -LiteralPath $PythonExe).Path
 $serverScript = Join-Path $PSScriptRoot 'serve_offline.py'
-$cachePath = Join-Path $projectRoot '.cache'
+$cachePath = Join-Path $projectRoot 'local-only/.cache'
 New-Item -ItemType Directory -Path $cachePath -Force | Out-Null
 $pidFile = Join-Path $cachePath 'offline-server.json'
 if (Test-Path -LiteralPath $pidFile) { throw 'An offline process record exists. Run scripts/Stop-Offline.ps1 before restarting.' }
@@ -33,7 +33,7 @@ for ($attempt = 0; $attempt -lt 60; $attempt++) {
 }
 if (-not $ready) {
     & (Join-Path $PSScriptRoot 'Stop-Offline.ps1')
-    throw 'Offline startup did not become ready. Check .cache/offline.stderr.log.'
+    throw 'Offline startup did not become ready. Check local-only/.cache/offline.stderr.log.'
 }
 Write-Output "Offline frontend and API: http://127.0.0.1:$Port/"
 Write-Output "Actual inference process: $($record.server_pid)"

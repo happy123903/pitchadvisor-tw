@@ -179,9 +179,9 @@ def main():
                 port = sock.getsockname()[1]
             env = dict(os.environ, MODEL_BUNDLE_DIR=str(ROOT / args.bundle_dir), MODEL_VERSION=args.expected_version,
                        SUPABASE_URL='', SUPABASE_SECRET_KEY='')
-            (ROOT / '.cache').mkdir(exist_ok=True)
-            pid_file = ROOT / f'.cache/week2-verification-{port}.pid'
-            with (ROOT / '.cache/week2-verification.log').open('w', encoding='utf-8') as log:
+            (ROOT / 'local-only/.cache').mkdir(exist_ok=True)
+            pid_file = ROOT / f'local-only/.cache/week2-verification-{port}.pid'
+            with (ROOT / 'local-only/.cache/week2-verification.log').open('w', encoding='utf-8') as log:
                 # Windows venv python.exe may be a tiny launcher. The real server
                 # writes its own PID, so both measurement and cleanup target it.
                 runner = ('import os,uvicorn; from pathlib import Path; '
@@ -192,7 +192,7 @@ def main():
                 base = f'http://127.0.0.1:{port}'
                 for attempt in range(100):
                     if process.poll() is not None:
-                        raise RuntimeError('Verification server exited; see .cache/week2-verification.log')
+                        raise RuntimeError('Verification server exited; see local-only/.cache/week2-verification.log')
                     try:
                         if httpx.get(base + '/health', timeout=2).status_code == 200:
                             break

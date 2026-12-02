@@ -56,7 +56,7 @@ def main():
     parser.add_argument('--apply',action='store_true',help='Upload to the explicitly configured new project')
     parser.add_argument('--bundle-dir',default=None,help='Versioned bundle directory, relative to the project root')
     args=parser.parse_args()
-    load_dotenv(ROOT/'.env')
+    load_dotenv(ROOT/'local-only/.env')
     directory=bundle_path(args.bundle_dir or os.getenv('MODEL_BUNDLE_DIR'))
     model,tables=rows_from_bundle(directory)
     print(json.dumps({'mode':'apply' if args.apply else 'dry_run','model_version':model['model_version'],'data_version':model['data_version'],
@@ -67,7 +67,7 @@ def main():
     url=os.getenv('SUPABASE_URL','').rstrip('/')
     secret=os.getenv('SUPABASE_SECRET_KEY','')
     if not url.startswith('https://') or not secret:
-        raise SystemExit('Configure SUPABASE_URL and SUPABASE_SECRET_KEY in the ignored root .env first.')
+        raise SystemExit('Configure SUPABASE_URL and SUPABASE_SECRET_KEY in ignored local-only/.env first.')
     origin=urlsplit(url)
     if origin.path or origin.query or origin.fragment or origin.username or origin.password:
         raise SystemExit('SUPABASE_URL must be the HTTPS project origin without /rest/v1/ or other paths.')

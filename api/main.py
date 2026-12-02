@@ -25,7 +25,7 @@ from src.http_security import RequestSizeLimit
 from src.sequence import MAX_SEQUENCE_LENGTH, SEQUENCE_RESULTS, SequenceValidationError, validate_sequence
 
 ROOT=Path(__file__).resolve().parents[1]
-load_dotenv(ROOT/'.env')
+load_dotenv(ROOT/'local-only/.env')
 BUNDLE=Path(os.environ.get('MODEL_BUNDLE_DIR',str(ROOT/'artifacts/baseline')))
 
 
@@ -256,7 +256,7 @@ def public_evaluation(model):
 
 def final_evaluation_report(model):
     """A final score belongs only to the exact frozen bundle that was evaluated."""
-    path=ROOT/'docs/week3/final_evaluation_public.json'
+    path=ROOT/'artifacts/public/final_evaluation_public.json'
     try:
         report=json.loads(path.read_text(encoding='utf-8'))
         frozen=report['frozen_bundle']
@@ -335,7 +335,7 @@ def players(role: Annotated[str|None,Query(pattern='^(pitcher|batter)$')]=None,
 @app.get('/metadata')
 def metadata():
     baseline=ready()
-    path=ROOT/'docs/week1/data_audit.json'
+    path=ROOT/'artifacts/public/data_audit.json'
     audit=json.loads(path.read_text(encoding='utf-8')) if path.exists() else {}
     return {'games':audit.get('games'),'pitches':audit.get('pitches'),'by_year':audit.get('by_year',[]),
             'training_pitches':baseline.model['training_pitches'],

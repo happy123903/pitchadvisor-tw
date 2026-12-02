@@ -301,7 +301,7 @@ def sample_groups(payload, validation, encoder, matchup_counts):
 def write_results(report, report_dir):
     """Human-readable report derived only from saved measured experiment outputs."""
     import os
-    os.environ.setdefault('MPLCONFIGDIR', str(Path(report_dir).resolve().parents[1] / '.cache/matplotlib'))
+    os.environ.setdefault('MPLCONFIGDIR', str(Path(__file__).resolve().parents[1] / 'local-only/.cache/matplotlib'))
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
@@ -377,7 +377,7 @@ def run(root, output, report_dir, *, smoke=False, threads=4, epochs=10, rounds=1
     started = time.perf_counter()
     output, report_dir = Path(output), Path(report_dir)
     # The parquet reader itself never materializes the 2025 test partition.
-    frame = pd.read_parquet(root / 'data/processed/pitches.parquet', filters=[('year', '<=', 2024)])
+    frame = pd.read_parquet(root / 'local-only/data/processed/pitches.parquet', filters=[('year', '<=', 2024)])
     if frame.year.gt(2024).any() or frame.split.eq('test').any():
         raise AssertionError('2025 holdout entered week-two pipeline')
     baseline = json.loads((root / 'artifacts/baseline/model.json').read_text(encoding='utf-8'))

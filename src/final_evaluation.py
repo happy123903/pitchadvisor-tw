@@ -187,7 +187,7 @@ def run(root, report_dir):
     model, frozen = load_frozen_bundle(model_path)
     # Persist the freeze evidence before the first read of the test partition.
     write_json(report_dir / 'freeze_before_final_test.json', frozen)
-    frame = pd.read_parquet(root / 'data/processed/pitches.parquet', filters=[('year', '==', 2025)])
+    frame = pd.read_parquet(root / 'local-only/data/processed/pitches.parquet', filters=[('year', '==', 2025)])
     predictions, targets, metadata, lengths = predict_final_frame(model, frame)
     all_rows = np.ones(len(metadata), dtype=bool)
     pitchers = {p['id'] for p in model['players'] if p['role'] == 'pitcher'}
@@ -322,7 +322,7 @@ def write_report(report, directory):
               f'實際評估耗時 {report["duration_seconds"]:.1f} 秒，完整 [最終測試 JSON](final_evaluation.json)、[供產品顯示的摘要](final_evaluation_public.json)。重新執行 `rtk proxy .venv\\Scripts\\python.exe scripts/evaluate_final.py` 只重現同一凍結評估，不重訓。', '',
               '資料：[Rebas Open Data](https://github.com/rebas-tw/rebas.tw-open-data)，[ODC-By 授權](https://github.com/rebas-tw/rebas.tw-open-data/blob/main/LICENSE)。']
     (directory / 'FINAL_RESULTS.md').write_bytes(('\n'.join(lines) + '\n').encode('utf-8'))
-    os.environ.setdefault('MPLCONFIGDIR', str(directory.resolve().parents[1] / '.cache/matplotlib'))
+    os.environ.setdefault('MPLCONFIGDIR', str(Path(__file__).resolve().parents[1] / 'local-only/.cache/matplotlib'))
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt

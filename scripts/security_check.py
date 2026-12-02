@@ -26,7 +26,7 @@ RULES = {
     'personal-phone': re.compile(r'(?<![\w.])(?:09\d{2}[- ]?\d{3}[- ]?\d{3}|\+886[- ]?9\d{2}[- ]?\d{3}[- ]?\d{3})(?![\w.])'),
 }
 EMAIL = re.compile(r'[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}')
-PRIVATE_DIRS = {'.git', '.ssh', '.aws', '.venv', '.cache', '.tools', 'node_modules',
+PRIVATE_DIRS = {'.git', '.ssh', '.aws', '.venv', '.cache', 'local-only', '.tools', 'node_modules',
                 'graphify-out', 'private', 'secrets', 'output', '.playwright-cli'}
 
 
@@ -40,13 +40,13 @@ def private_path(name):
             or (path.name.startswith('.env') and path.name != '.env.example')
             or path.name in {'.npmrc', '.pypirc', '.netrc', 'id_rsa', 'id_ed25519'}
             or path.suffix.lower() in {'.key', '.pem', '.p12', '.pfx', '.jks', '.db', '.sqlite', '.dump', '.bak'}
-            or any('/'+part+'/' in '/'+path.as_posix() for part in ('data/raw', 'data/processed'))
+            or any('/'+part+'/' in '/'+path.as_posix() for part in ('local-only/data/raw', 'local-only/data/processed'))
             or path.name in {'球路參謀_初審提案簡報_v4.pptx', '野革盃黑客松_專案計畫書_v2.md'})
 
 
 def local_secrets():
     values = set()
-    for p in (ROOT/'.env', ROOT/'web/.env', ROOT/'web/.env.local'):
+    for p in (ROOT/'local-only/.env', ROOT/'.env', ROOT/'web/.env', ROOT/'web/.env.local'):
         if not p.is_file():
             continue
         for line in p.read_text(encoding='utf-8-sig').splitlines():

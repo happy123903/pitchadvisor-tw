@@ -22,7 +22,7 @@ EXPECTED_SHA = 'aa3e984758796843bce68aa71fb06a4c84739a7d8048be475cc1bfe6855671ec
 def powershell(arguments, timeout=45):
     # Background venv children can inherit PIPE handles from Windows PowerShell;
     # a regular log file lets this control process return without waiting on EOF.
-    log = ROOT / '.cache/offline-verifier-control.log'
+    log = ROOT / 'local-only/.cache/offline-verifier-control.log'
     log.parent.mkdir(exist_ok=True)
     with log.open('w', encoding='utf-8') as stream:
         subprocess.run(['powershell.exe', '-NoProfile', '-ExecutionPolicy', 'Bypass', *arguments],
@@ -47,7 +47,7 @@ def owned_processes(record):
 
 def package_checks():
     path = ROOT / 'deliverables/PitchAdvisor_Offline.zip'
-    credentials = dotenv_values(ROOT / '.env') if (ROOT / '.env').exists() else {}
+    credentials = dotenv_values(ROOT / 'local-only/.env') if (ROOT / 'local-only/.env').exists() else {}
     private_values = [str(credentials[k]).encode('utf-8') for k in
                       ['SUPABASE_URL', 'SUPABASE_SECRET_KEY', 'SUPABASE_SERVICE_ROLE_KEY', 'SUPABASE_ANON_KEY']
                       if credentials.get(k) and len(str(credentials[k])) >= 12]
@@ -72,8 +72,8 @@ def package_checks():
 
 
 def verify_packaged_runtime():
-    stage = ROOT / '.cache/offline-bundle/PitchAdvisor_Offline'
-    package_record = stage / '.cache/offline-server.json'
+    stage = ROOT / 'local-only/.cache/offline-bundle/PitchAdvisor_Offline'
+    package_record = stage / 'local-only/.cache/offline-server.json'
     if package_record.exists():
         raise RuntimeError('A packaged offline instance is already owned; stop it first')
     record = None
@@ -102,7 +102,7 @@ def verify_packaged_runtime():
 
 
 def main():
-    record_file = ROOT / '.cache/offline-server.json'
+    record_file = ROOT / 'local-only/.cache/offline-server.json'
     if record_file.exists():
         raise RuntimeError('Stop the current owned offline server before running lifecycle verification')
     report = {'verification': 'real loopback HTTP and Windows process lifecycle',
@@ -195,7 +195,7 @@ def main():
     report['cleanup'] = {'all_owned_python_processes_stopped': True, 'loopback_port_closed': True, 'ownership_record_removed': True}
     report['package']['runtime_smoke'] = verify_packaged_runtime()
     report['passed'] = True
-    output = ROOT / 'docs/week3/offline_verification.json'
+    output = ROOT / 'local-only/docs/week3/offline_verification.json'
     output.write_bytes((json.dumps(report, ensure_ascii=False, indent=2) + '\n').encode('utf-8'))
     print(json.dumps({'passed': True, 'report': str(output.relative_to(ROOT)),
                       'real_server_working_set_bytes': report['actual_server_working_set_bytes'],

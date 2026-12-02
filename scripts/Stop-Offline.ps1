@@ -1,6 +1,6 @@
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
-$pidFile = Join-Path $projectRoot '.cache\offline-server.json'
+$pidFile = Join-Path $projectRoot 'local-only/.cache\offline-server.json'
 if (-not (Test-Path -LiteralPath $pidFile)) { Write-Output 'No owned offline server record.'; exit 0 }
 $record = Get-Content -LiteralPath $pidFile -Raw -Encoding UTF8 | ConvertFrom-Json
 if ($record.root -ne $projectRoot) { throw 'The offline record belongs to a different project.' }

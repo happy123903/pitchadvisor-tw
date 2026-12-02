@@ -1,6 +1,6 @@
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
-$record = Get-Content -LiteralPath (Join-Path $projectRoot '.cache\local-servers.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+$record = Get-Content -LiteralPath (Join-Path $projectRoot 'local-only/.cache\local-servers.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 $measurements = @()
 foreach ($role in @('api','web')) {
     $processId = if ($role -eq 'api') { $record.api_pid } else { $record.web_pid }

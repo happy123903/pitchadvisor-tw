@@ -4,7 +4,7 @@ import zipfile
 from pathlib import Path
 
 sys.stdout.reconfigure(encoding='utf-8')
-for path in sorted(Path('data/raw').glob('*.zip')):
+for path in sorted(Path('local-only/data/raw').glob('*.zip')):
     with zipfile.ZipFile(path) as z:
         names = [n for n in z.namelist() if n.endswith('.json')]
         singles = [n for n in names if __import__('re').search(r'(?:^|/)G\d+\.json$', n)]

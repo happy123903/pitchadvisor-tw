@@ -23,7 +23,7 @@ def create_offline_app(web_dir=None, instance_id=None):
     from fastapi.staticfiles import StaticFiles
     from api import main as api_module
 
-    web = Path(web_dir) if web_dir else (ROOT / 'frontend' if (ROOT / 'frontend/index.html').exists() else ROOT / '.cache/offline-web')
+    web = Path(web_dir) if web_dir else (ROOT / 'frontend' if (ROOT / 'frontend/index.html').exists() else ROOT / 'local-only/.cache/offline-web')
     if not (web / 'index.html').is_file():
         raise ValueError('Compiled offline UI missing. Run scripts/build_offline_bundle.py first.')
     bundle = ROOT / 'artifacts/week2'

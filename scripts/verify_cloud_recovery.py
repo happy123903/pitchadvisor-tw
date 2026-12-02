@@ -14,7 +14,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--url', default='https://pitchadvisor-api.onrender.com')
     parser.add_argument('--budget', type=float, default=180)
-    parser.add_argument('--output', default='docs/week3/cold_start.json')
+    parser.add_argument('--output', default='local-only/docs/week3/cold_start.json')
     args = parser.parse_args()
     started = time.perf_counter()
     report = {'started_at': datetime.now(timezone.utc).isoformat(), 'url': args.url,

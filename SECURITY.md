@@ -1,22 +1,11 @@
-# 安全提交與發布
+# 安全提交
 
-本專案的公開內容限程式、設定範例、公開棒球資料的衍生統計與經檢查的交付成果。金鑰、個人聯絡資料、本機路徑、原始私人文件與平台內部資源識別碼不得提交。
+金鑰只放本機 `local-only/.env` 或雲端後端環境變數；前端 VITE_ 設定僅可放公開內容。
 
-首次使用新的 checkout，先安裝固定版本 Gitleaks 與本儲存庫的 hooks：
+新 checkout 執行 `python scripts/setup_security.py` 安裝固定版本 Gitleaks 及 Git hooks。`pre-commit` 檢查暫存區，`pre-push` 檢查推送提交與所有祖先，缺少掃描器或掃描失敗會阻擋；不要用 --no-verify 略過。
 
-```powershell
-rtk proxy python scripts/setup_security.py
-rtk proxy python scripts/security_check.py --mode worktree
-```
+`local-only/`、docs/、tests/、test/、web/tests/ 不納入版本控制。本機環境、快取、憑證及原始資料同樣忽略。README、授權、套件鎖定與部署設定須保留。
 
-`pre-commit` 讀取 Git 暫存區的實際內容；`pre-push` 檢查將推送的提交與全部祖先，包括已刪除檔案和提交中繼資料。掃描器缺少、掃描失敗或發現問題時都會阻擋，輸出只含檔案位置及規則，不列出敏感值。即使 `git add -f` 加入忽略的私人檔案，仍會被檢查。
+ZIP / PPTX 內容會遞迴掃描。`.security-reviewed-media.json` 固定已人工檢視媒體的 SHA-256；新增或改動圖片、PDF、影片須先檢查畫面及中繼資料，再更新清單。自動掃描無法辨識所有個資或隱藏內容。
 
-`.env.example` 只能放空值或明確範例，真正憑證放在忽略的 `.env` 或後端平台環境變數。`VITE_` 變數會進入瀏覽器，只可放公開設定。
-
-ZIP／PPTX 會遞迴檢查內容及作者欄位；圖片、PDF、影片等無法可靠以文字掃描的檔案由 `.security-reviewed-media.json` 的 SHA-256 固定已檢視版本。新增或變更媒體時，須先檢查畫面、作者／EXIF／XMP、註解及附件，再人工更新該清單；不要單純換 hash 讓檢查通過。來源公開資料的球員姓名與上游公開聯絡資訊保留原始出處。
-
-GitHub Actions 的安全工作流程是推送後的第二層檢查；它不能阻止內容首次抵達 GitHub。本機 hooks 與 GitHub repository 的 Secret scanning / Push protection 才是推送前防線。不要使用 `--no-verify` 繞過檢查；新 clone 也必須執行安裝腳本。各種掃描均無法保證辨識所有形式的個資或金鑰。
-
-若歷史中已出現敏感資料，新增一筆刪除提交無法移除舊版本。先撤銷／換發任何已曝光的憑證，再在隔離副本清理歷史，經驗證及協作者確認後才以受保護的強制推送替換遠端分支。不要直接對原始工作目錄執行破壞性重寫。參閱 [GitHub 敏感資料清除指引](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository)。
-
-本次檢查範圍、結果與限制見 [資安檢查紀錄](docs/SECURITY_AUDIT.md)。
+GitHub Actions 是推送後檢查；推送前依靠本機 hooks 與 GitHub Push protection。憑證曾曝光時須撤銷換發，移除檔案不能使舊金鑰失效。清理歷史也無法移除他人已下載的副本。

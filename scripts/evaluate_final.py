@@ -1,6 +1,7 @@
 """Evaluate, never train or calibrate, the fixed week-two model on 2025."""
 from pathlib import Path
 import sys
+import shutil
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -8,4 +9,7 @@ sys.path.insert(0, str(ROOT))
 from src.final_evaluation import run
 
 if __name__ == '__main__':
-    run(ROOT, ROOT / 'docs/week3')
+    run(ROOT, ROOT / 'local-only/docs/week3')
+    public = ROOT / 'artifacts/public'
+    public.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(ROOT / 'local-only/docs/week3/final_evaluation_public.json', public / 'final_evaluation_public.json')
