@@ -19,6 +19,7 @@ MAX_BYTES = 100 * 1024 * 1024
 # Previously reviewed public media, including historical Git objects.
 # A changed digest requires renewed visual review.
 REVIEWED_MEDIA_SHA256 = frozenset({
+    '7dd0623e0fca7b0b383f08a0c368423f4240f04985c7d2cb252e9575d1f303b4',  # Public architecture diagram, visually reviewed.
     '03e612432b42fd8e446b3b48dd6ad6d5a73620e3a65a63a0e35cc1e2f38aabff',
     '04a5883d12ec48e1037af8e715648f10ca5b6d6df835290aa438745c720685f2',
     '0a5a012386b318e13d89a0b72a9cfb4bb64a2648912077ac02f9c1822f84f75f',
