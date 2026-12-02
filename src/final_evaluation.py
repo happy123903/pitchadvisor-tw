@@ -1,4 +1,4 @@
-"""One-way final test of the frozen week-two artifact, without fitting anything."""
+"""One-way final test of the frozen model artifact, without fitting anything."""
 from __future__ import annotations
 
 import hashlib
@@ -12,9 +12,9 @@ import numpy as np
 import pandas as pd
 
 from src.baseline import Baseline, distribution, key
-from src.week2_features import HISTORY_RESULTS, build_batch
-from src.week2_model import Week2Model, conditional_distributions, temperature_scale
-from src.week2_training import classification_metrics
+from src.features import HISTORY_RESULTS, build_batch
+from src.model import PitchModel, conditional_distributions, temperature_scale
+from src.training import classification_metrics
 
 FROZEN_SHA256 = 'aa3e984758796843bce68aa71fb06a4c84739a7d8048be475cc1bfe6855671ec'
 TASKS = ('pitch', 'zone', 'result', 'conditional_result')
@@ -37,7 +37,7 @@ def load_frozen_bundle(path):
     raw = Path(path).read_bytes()
     checksum = hashlib.sha256(raw).hexdigest()
     if checksum != FROZEN_SHA256:
-        raise ValueError('Final evaluation requires the frozen week-two SHA-256')
+        raise ValueError('Final evaluation requires the frozen model SHA-256')
     model = json.loads(raw)
     manifest = json.loads(Path(path).with_name('manifest.json').read_text(encoding='utf-8'))
     if manifest['sha256'] != checksum or manifest['model_version'] != model['model_version']:
@@ -53,7 +53,7 @@ def load_frozen_bundle(path):
 
 
 def frozen_baseline_probabilities(baseline, batch, individual):
-    """Exact week-two comparison formulas, with caches for repeated states.
+    """Exact model comparison formulas, with caches for repeated states.
 
     The legacy model has seven result classes. Comparisons condition its frozen
     counts on the same five supported outcomes as the selected model. The legacy
@@ -125,7 +125,7 @@ def training_groups(frame, lengths, model):
 def predict_final_frame(model, frame, *, games_per_chunk=12):
     if frame.empty or not frame.year.eq(2025).all() or not frame.split.eq('test').all():
         raise ValueError('Final evaluation accepts only the 2025 test partition')
-    estimator, baseline = Week2Model.fromdict(model), Baseline(model['baseline'])
+    estimator, baseline = PitchModel.fromdict(model), Baseline(model['baseline'])
     all_scores = {name: {task: [] for task in TASKS} for name in MODELS}
     all_targets, all_frames, all_lengths = {task: [] for task in TASKS}, [], []
     games = sorted(frame.game_id.unique())
@@ -183,7 +183,7 @@ def exclusion_counts(frame, labels):
 def run(root, report_dir):
     root, report_dir = Path(root), Path(report_dir)
     started = time.perf_counter()
-    model_path = root / 'artifacts/week2/model.json'
+    model_path = root / 'artifacts/model/model.json'
     model, frozen = load_frozen_bundle(model_path)
     # Persist the freeze evidence before the first read of the test partition.
     write_json(report_dir / 'freeze_before_final_test.json', frozen)
@@ -216,7 +216,7 @@ def run(root, report_dir):
                            'common_row_mask': 'valid state and identity; known pitch type; one of five supported outcomes',
                            'zone_and_conditional_mask': 'common rows with a recorded zone',
                            'result_baseline_projection': 'frozen seven-class count tables conditioned on the same five result labels',
-                           'baseline_zone': 'as in week two: both frequency baselines mix frozen pitcher/type zone estimates using their respective pitch probabilities',
+                           'baseline_zone': 'using the same evaluation rule: both frequency baselines mix frozen pitcher/type zone estimates using their respective pitch probabilities',
                            'baseline_conditional_result': 'frozen count/pitch/zone result_action table, alpha30 and frozen count-result prior; same for both baselines',
                            'ece': '15 equal-width confidence bins, top-label absolute calibration error',
                            'conformal': '1-p <= frozen threshold; no threshold fitting or correction on final test'},
@@ -274,7 +274,7 @@ def write_report(report, directory):
     directory = Path(directory)
     def number(value, percent=False):
         return '—' if value is None else (f'{value:.2%}' if percent else f'{value:.6f}')
-    lines = ['# 2025 凍結模型最終測試', '', '執行日期：2026-11-11。此報告在第二週選模與校準完成後才開啟 2025 最終測試；未重訓、選模、重估溫度或 conformal 分位數。', '',
+    lines = ['# 2025 凍結模型最終測試', '', '執行日期：2026-11-11。此報告在選模與校準完成後才開啟 2025 最終測試；未重訓、選模、重估溫度或 conformal 分位數。', '',
              f'凍結版本：`{report["frozen_bundle"]["model_version"]}`；訓練截止 `{report["frozen_bundle"]["data_cutoff"]}`。', '',
              f'SHA-256：`{report["frozen_bundle"]["sha256"]}`。第一次讀取測試資料前寫入 [凍結紀錄](freeze_before_final_test.json)，推論後再確認模型位元組、encoder 與校準器未變。', '',
              '## 樣本與遮罩', '',
@@ -318,7 +318,7 @@ def write_report(report, directory):
         lines.append(f'| {task} | {number(audit["log_loss_after"])} | {number(tested["log_loss"])} | {number(audit.get("coverage"), True)} | {number(tested["coverage"], True)} |')
     lines += ['', '名目 90% 集合沒有在測試集調整；若低於 90% 即如實保留。分區集合可能涵蓋多數區域，應同時看集合大小，而非只看覆蓋。', '',
               '推薦只用觀測資料的條件結果與訓練期 ΔRE；人工落點是實際位置，並非瞄準意圖，不能宣稱推薦改善實際失分。', '',
-              '模型內 `test_evaluated=false` 是第二週匯出當下的歷史訓練紀錄，保留原位元組以維持 SHA；本第三週報告的 `test_evaluated=true` 表示後續已實施最終評估。', '',
+              '模型內 `test_evaluated=false` 是模型匯出當下的歷史訓練紀錄，保留原位元組以維持 SHA；本評估報告的 `test_evaluated=true` 表示後續已實施最終評估。', '',
               f'實際評估耗時 {report["duration_seconds"]:.1f} 秒，完整 [最終測試 JSON](final_evaluation.json)、[供產品顯示的摘要](final_evaluation_public.json)。重新執行 `rtk proxy .venv\\Scripts\\python.exe scripts/evaluate_final.py` 只重現同一凍結評估，不重訓。', '',
               '資料：[Rebas Open Data](https://github.com/rebas-tw/rebas.tw-open-data)，[ODC-By 授權](https://github.com/rebas-tw/rebas.tw-open-data/blob/main/LICENSE)。']
     (directory / 'FINAL_RESULTS.md').write_bytes(('\n'.join(lines) + '\n').encode('utf-8'))

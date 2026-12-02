@@ -70,8 +70,8 @@ def load_bundle():
     if os.getenv('MODEL_VERSION') and os.environ['MODEL_VERSION']!=model['model_version']:
         raise BundleValidationError('configured_model_version_mismatch')
     if model.get('model_format')=='week2-v1':
-        from src.week2_model import Week2Model
-        return Week2Model.fromdict(model)
+        from src.model import PitchModel
+        return PitchModel.fromdict(model)
     if model.get('model_format'):
         raise BundleValidationError('unsupported_model_format')
     return Baseline(model)
@@ -200,7 +200,7 @@ def ready():
     baseline=getattr(app.state,'baseline',None)
     if baseline is None:
         raise HTTPException(503,{'code':getattr(app.state,'startup_error',None) or 'model_not_ready',
-                                 'message':'模型尚未就緒，請檢查模型版本與伺服器設定。'})
+                                 'message':'模型尚未就緒，請檢查模型與伺服器設定。'})
     return baseline
 
 
@@ -350,10 +350,10 @@ def metadata():
 def predict(request:PredictionRequest):
     baseline=ready()
     if request.pitcher_id not in baseline.pitchers or request.batter_id not in baseline.batters:
-        raise HTTPException(404,'此球員不在訓練版本可辨識名單內，請重新選擇。')
+        raise HTTPException(404,'此球員不在可辨識名單內，請重新選擇。')
     if request.sequence and not baseline.model['capabilities'].get('sequence'):
         raise HTTPException(422,{'code':'history_not_supported',
-                                 'message':'目前模型版本尚未支援序列輸入，請清空歷程或切換支援序列的模型。'})
+                                 'message':'目前模型不支援序列輸入，請清空歷程或切換支援序列的模型。'})
     before=time.perf_counter()
     s=request.state
     sequence=[pitch.model_dump() for pitch in request.sequence]
@@ -375,5 +375,5 @@ def predict(request:PredictionRequest):
     if not sequence and not baseline.model.get('model_format'):
         response['warnings'].append('本次未提供已投球歷程，使用缺少歷程的情境分析。')
     if app.state.data_source_error:
-        response['warnings'].append('雲端資料版本尚未核對成功，本次使用已驗證的本機模型快照。')
+        response['warnings'].append('雲端資料尚未核對成功，本次使用已驗證的本機模型快照。')
     return response

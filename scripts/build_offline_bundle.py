@@ -16,9 +16,9 @@ FROZEN_SHA256 = 'aa3e984758796843bce68aa71fb06a4c84739a7d8048be475cc1bfe6855671e
 RUNTIME_FILES = [
     'api/__init__.py', 'api/main.py',
     'src/__init__.py', 'src/baseline.py', 'src/domain.py', 'src/sequence.py', 'src/http_security.py',
-    'src/week2_features.py', 'src/week2_model.py',
+    'src/features.py', 'src/model.py',
     'scripts/serve_offline.py', 'scripts/Start-Offline.ps1', 'scripts/Stop-Offline.ps1',
-    'artifacts/week2/model.json', 'artifacts/week2/manifest.json', 'requirements-lock.txt',
+    'artifacts/model/model.json', 'artifacts/model/manifest.json', 'requirements.txt',
     'artifacts/public/data_audit.json', 'artifacts/public/final_evaluation_public.json',
     'licenses/REBas-LICENSE',
 ]
@@ -49,7 +49,7 @@ def assemble(web_dir):
     web_dir = Path(web_dir)
     if not (web_dir / 'index.html').is_file() or not (web_dir / 'demo/cases.json').is_file():
         raise ValueError('Offline frontend and genuine fixed demo cases must be compiled first')
-    model = ROOT / 'artifacts/week2/model.json'
+    model = ROOT / 'artifacts/model/model.json'
     if hashlib.sha256(model.read_bytes()).hexdigest() != FROZEN_SHA256:
         raise ValueError('Offline package requires the frozen model SHA-256')
     # Catch an accidental production build before packaging it as an offline UI.
@@ -71,7 +71,7 @@ def assemble(web_dir):
     readme = '''# PitchAdvisor TW 本機斷網展示包
 
 這個資料夾包含已編譯的網頁、真實模型推論程式、凍結模型、固定示範案例及評估報告。
-**不包含 Python、第三方套件或虛擬環境。** 必須先在有網路時準備 Python 3.12 與 requirements-lock.txt 的 runtime 套件；既有專案的 .venv 可直接使用。
+**不包含 Python、第三方套件或虛擬環境。** 必須先在有網路時準備 Python 3.12 與 requirements.txt 的 runtime 套件；既有專案的 .venv 可直接使用。
 不需要 Node、Supabase、Render 或任何 .env 憑證來執行本包。
 
 在 PowerShell 中進入解壓縮後的 PitchAdvisor_Offline 資料夾：

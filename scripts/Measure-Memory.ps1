@@ -15,5 +15,6 @@ foreach ($role in @('api','web')) {
         }
     }
 }
-@{ measurement='Local process working set; API includes Windows venv launcher and child; not Render measurements'; processes=$measurements } | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $projectRoot 'docs\week1\local_process_memory.json') -Encoding UTF8
+New-Item -ItemType Directory -Path (Join-Path $projectRoot 'local-only/reports/data') -Force | Out-Null
+@{ measurement='Local process working set; API includes Windows venv launcher and child; not Render measurements'; processes=$measurements } | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $projectRoot 'local-only\reports\data\local_process_memory.json') -Encoding UTF8
 $measurements | Format-Table

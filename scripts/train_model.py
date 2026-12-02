@@ -1,4 +1,4 @@
-"""Reproducible week-two comparisons, export and held-out calibration audit."""
+"""Reproducible model comparisons, export and held-out calibration audit."""
 from __future__ import annotations
 
 import argparse
@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.stdout.reconfigure(encoding='utf-8')
 
-from src.week2_training import run
+from src.training import run
 
 
 def main():
@@ -22,7 +22,7 @@ def main():
     if min(args.threads, args.epochs, args.rounds) < 1:
         parser.error('Training budgets must be positive')
     suffix = '-smoke' if args.smoke else ''
-    run(ROOT, ROOT / f'artifacts/week2{suffix}', ROOT / ('local-only/docs/week2/smoke' if args.smoke else 'local-only/docs/week2'),
+    run(ROOT, ROOT / f'artifacts/model{suffix}', ROOT / ('local-only/reports/model/smoke' if args.smoke else 'local-only/reports/model'),
         smoke=args.smoke, threads=args.threads, epochs=args.epochs, rounds=args.rounds)
 
 

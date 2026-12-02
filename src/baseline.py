@@ -162,7 +162,7 @@ class Baseline:
         batter_n = m['batter_counts'].get(batter_id, 0)
         matchup_n = m['matchup_counts'].get(key(pitcher_id, batter_id), 0)
         warnings = [
-            '第一週版本：以歷史頻率及平滑估計配球傾向，尚未訓練序列模型。',
+            '頻率基準以歷史頻率及平滑估計配球傾向，不使用打席歷程特徵。',
             '打者用於對戰樣本查核；目前基準尚未將打者能力作為預測特徵。',
             '落點為人工紀錄的實際位置，不是投手的瞄準點。',
             '推薦為觀測資料的估計失分變化，不能解釋為因果或實戰保證。',

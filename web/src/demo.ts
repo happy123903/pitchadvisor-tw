@@ -27,7 +27,7 @@ export function validateDemo<T>(value: unknown): DemoBundle<T> {
       || !response || response.model_version !== bundle.model_version || response.data_version !== bundle.data_version
       || response.data_cutoff !== bundle.data_cutoff || !Array.isArray(response.pitch_probabilities)
       || !Array.isArray(response.zone_probabilities) || !Array.isArray(response.recommendations)) {
-      throw new Error('固定案例與模型版本不一致，請重新載入網站。')
+      throw new Error('固定案例與模型資料不一致，請重新載入網站。')
     }
     ids.add(item.id)
   }

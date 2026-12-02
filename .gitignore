@@ -14,16 +14,14 @@ data/processed/
 web/node_modules/
 web/dist/
 artifacts/private/
-artifacts/week2-smoke/
-docs/week2/smoke/
-docs/week2/metrics_in_progress.json
+artifacts/model-smoke/
 *.log
 
 # Local research, original submissions and private machine state
 graphify-out/
 output/
-/球路參謀_初審提案簡報_v4.pptx
-/野革盃黑客松_專案計畫書_v2.md
+/球路參謀_*提案*.pptx
+/野革盃黑客松_專案計畫書*.md
 private/
 secrets/
 .aws/
@@ -46,3 +44,11 @@ secrets/
 /tests/
 /test/
 /web/tests/
+
+# Local development and review records
+/SECURITY.md
+/.security-reviewed-media.json
+/.gitleaks.toml
+/uv.lock
+/pyproject.toml
+/requirements-lock.txt

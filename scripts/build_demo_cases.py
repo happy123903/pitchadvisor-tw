@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-os.environ.update(MODEL_BUNDLE_DIR=str(ROOT/'artifacts/week2'),MODEL_VERSION='week2-sequence-v1',
+os.environ.update(MODEL_BUNDLE_DIR=str(ROOT/'artifacts/model'),MODEL_VERSION='week2-sequence-v1',
                   SUPABASE_URL='',SUPABASE_SECRET_KEY='')
 
 from fastapi.testclient import TestClient
@@ -15,7 +15,7 @@ from api.main import app
 
 
 def main():
-    directory=ROOT/'artifacts/week2'
+    directory=ROOT/'artifacts/model'
     original=(directory/'model.json').read_bytes()
     manifest=json.loads((directory/'manifest.json').read_bytes())
     assert hashlib.sha256(original).hexdigest()==manifest['sha256']

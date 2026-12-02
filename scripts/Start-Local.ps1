@@ -5,9 +5,9 @@ $pythonExe = Join-Path $projectRoot '.venv\Scripts\python.exe'
 $viteEntry = Join-Path $projectRoot 'web\node_modules\vite\bin\vite.js'
 $cachePath = Join-Path $projectRoot 'local-only/.cache'
 New-Item -ItemType Directory -Path $cachePath -Force | Out-Null
-if (-not (Test-Path -LiteralPath $pythonExe)) { throw 'Run uv sync first (see README.md).' }
+if (-not (Test-Path -LiteralPath $pythonExe)) { throw 'Create .venv with Python 3.12 and install requirements.txt first.' }
 if (-not (Test-Path -LiteralPath $viteEntry)) { throw 'Run npm install in web first.' }
-if (-not (Test-Path -LiteralPath (Join-Path $projectRoot 'artifacts\week2\manifest.json'))) { throw 'Restore the committed week-two artifact or build it first (see README.md).' }
+if (-not (Test-Path -LiteralPath (Join-Path $projectRoot 'artifacts\model\manifest.json'))) { throw 'Restore the committed model artifact or build it first (see README.md).' }
 $pidFile = Join-Path $cachePath 'local-servers.json'
 if (Test-Path -LiteralPath $pidFile) { throw 'A local server record already exists. Run Stop-Local.ps1 before restarting.' }
 $api = Start-Process -FilePath $pythonExe -ArgumentList @('-m','uvicorn','api.main:app','--app-dir',('"'+$projectRoot+'"'),'--host','127.0.0.1','--port',"$ApiPort",'--no-access-log') -WorkingDirectory $projectRoot -WindowStyle Hidden -RedirectStandardOutput (Join-Path $cachePath 'api.stdout.log') -RedirectStandardError (Join-Path $cachePath 'api.stderr.log') -PassThru

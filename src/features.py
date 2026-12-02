@@ -1,4 +1,4 @@
-"""Train-only encoders and strictly previous-pitch features for week two."""
+"""Train-only encoders and strictly previous-pitch features for model training."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -122,7 +122,7 @@ def build_batch(frame, encoder, *, jitter=0.0, seed=42, final_test=False):
         if jitter:
             raise ValueError('Final evaluation cannot augment test coordinates')
     elif frame.year.gt(2024).any() or frame.split.eq('test').any():
-        raise ValueError('The 2025 holdout must not enter week-two feature construction')
+        raise ValueError('The 2025 holdout must not enter model feature construction')
     if jitter and not frame.split.eq('train').all():
         raise ValueError('Coordinate augmentation is training-only')
     work = frame.sort_values(['date', 'game_id', 'side', 'pa_index', 'event_index'], kind='stable').copy()

@@ -187,6 +187,6 @@
     "Runner entries lack starting/ending base; uncertain intermediate bases are masked.",
     "Incomplete half innings are excluded from run-expectancy targets.",
     "Player identity is resolved from each game/team/role box score; names are never globally merged.",
-    "Week-one prediction is pitcher/count baseline; batter and sequence modeling are scheduled for week two."
+    "This baseline uses pitcher/count frequencies; the deployed model additionally uses batter and pitch-history features."
   ]
 }

@@ -1,4 +1,4 @@
-"""Exercise a real week-two HTTP service; keep local and cloud timings distinct."""
+"""Exercise a real model HTTP service; keep local and cloud timings distinct."""
 from __future__ import annotations
 
 import argparse
@@ -136,7 +136,7 @@ def verify(base, expected_version, frontend=None, pid=None):
             assets = [client.get(urljoin(frontend, path)) for path in scripts]
             assert all(r.status_code == 200 for r in assets)
             assert any(base in asset.text for asset in assets), 'Pages API URL does not match'
-            assert any('本打席已投球歷程' in asset.text and '/model-info' in asset.text for asset in assets), 'Pages week-two UI has not been published'
+            assert any('本打席已投球歷程' in asset.text and '/model-info' in asset.text for asset in assets), 'Pages model UI has not been published'
             origin = frontend.split('/pitchadvisor-tw')[0].rstrip('/')
             cors = client.options(base + '/predict', headers={'Origin': origin,
                 'Access-Control-Request-Method': 'POST', 'Access-Control-Request-Headers': 'content-type'})
@@ -163,7 +163,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--api-url')
     parser.add_argument('--frontend-url')
-    parser.add_argument('--bundle-dir', default='artifacts/week2')
+    parser.add_argument('--bundle-dir', default='artifacts/model')
     parser.add_argument('--expected-version', default='week2-sequence-v1')
     parser.add_argument('--output', required=True)
     args = parser.parse_args()
@@ -180,8 +180,8 @@ def main():
             env = dict(os.environ, MODEL_BUNDLE_DIR=str(ROOT / args.bundle_dir), MODEL_VERSION=args.expected_version,
                        SUPABASE_URL='', SUPABASE_SECRET_KEY='')
             (ROOT / 'local-only/.cache').mkdir(exist_ok=True)
-            pid_file = ROOT / f'local-only/.cache/week2-verification-{port}.pid'
-            with (ROOT / 'local-only/.cache/week2-verification.log').open('w', encoding='utf-8') as log:
+            pid_file = ROOT / f'local-only/.cache/api-verification-{port}.pid'
+            with (ROOT / 'local-only/.cache/api-verification.log').open('w', encoding='utf-8') as log:
                 # Windows venv python.exe may be a tiny launcher. The real server
                 # writes its own PID, so both measurement and cleanup target it.
                 runner = ('import os,uvicorn; from pathlib import Path; '
@@ -192,7 +192,7 @@ def main():
                 base = f'http://127.0.0.1:{port}'
                 for attempt in range(100):
                     if process.poll() is not None:
-                        raise RuntimeError('Verification server exited; see local-only/.cache/week2-verification.log')
+                        raise RuntimeError('Verification server exited; see local-only/.cache/api-verification.log')
                     try:
                         if httpx.get(base + '/health', timeout=2).status_code == 200:
                             break

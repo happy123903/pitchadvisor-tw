@@ -13,17 +13,17 @@ import httpx
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from scripts.verify_week2 import verify, percentile
+from scripts.verify_api import verify, percentile
 
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--api-url',default='https://pitchadvisor-api.onrender.com')
     parser.add_argument('--frontend-url',default='https://happy123903.github.io/pitchadvisor-tw/')
-    parser.add_argument('--output',default='local-only/docs/week3/deployment_verification.json')
+    parser.add_argument('--output',default='local-only/reports/evaluation/deployment_verification.json')
     args=parser.parse_args()
     report=verify(args.api_url,'week2-sequence-v1',args.frontend_url)
-    manifest=json.loads((ROOT/'artifacts/week2/manifest.json').read_bytes())
+    manifest=json.loads((ROOT/'artifacts/model/manifest.json').read_bytes())
     base=args.api_url.rstrip('/')
     with httpx.Client(timeout=30,limits=httpx.Limits(max_connections=4,max_keepalive_connections=4)) as client:
         health=client.get(base+'/health').json()

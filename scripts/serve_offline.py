@@ -18,7 +18,7 @@ def create_offline_app(web_dir=None, instance_id=None):
     # Set before importing api.main: its dotenv loader must not import a user's
     # cloud configuration. Empty values also take precedence over dotenv values.
     os.environ.update(PYTHON_DOTENV_DISABLED='1', SUPABASE_URL='', SUPABASE_SECRET_KEY='',
-                      MODEL_BUNDLE_DIR=str(ROOT / 'artifacts/week2'), MODEL_VERSION='week2-sequence-v1')
+                      MODEL_BUNDLE_DIR=str(ROOT / 'artifacts/model'), MODEL_VERSION='week2-sequence-v1')
     from fastapi import FastAPI
     from fastapi.staticfiles import StaticFiles
     from api import main as api_module
@@ -26,9 +26,9 @@ def create_offline_app(web_dir=None, instance_id=None):
     web = Path(web_dir) if web_dir else (ROOT / 'frontend' if (ROOT / 'frontend/index.html').exists() else ROOT / 'local-only/.cache/offline-web')
     if not (web / 'index.html').is_file():
         raise ValueError('Compiled offline UI missing. Run scripts/build_offline_bundle.py first.')
-    bundle = ROOT / 'artifacts/week2'
+    bundle = ROOT / 'artifacts/model'
     if hashlib.sha256((bundle / 'model.json').read_bytes()).hexdigest() != FROZEN_SHA256:
-        raise ValueError('Offline mode requires the fixed week-two model checksum')
+        raise ValueError('Offline mode requires the fixed model model checksum')
     identity = instance_id or str(uuid.uuid4())
 
     @asynccontextmanager

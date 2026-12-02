@@ -6,7 +6,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 os.environ.update(PYTHON_DOTENV_DISABLED='1', SUPABASE_URL='', SUPABASE_SECRET_KEY='',
-                  MODEL_BUNDLE_DIR=str(ROOT/'artifacts/week2'), MODEL_VERSION='week2-sequence-v1')
+                  MODEL_BUNDLE_DIR=str(ROOT/'artifacts/model'), MODEL_VERSION='week2-sequence-v1')
 from fastapi.testclient import TestClient
 from api.main import app
 

@@ -48,7 +48,7 @@ def main():
                 'measurement':'local Windows HTTP round-trip; single client; excludes cloud cold start',
                 'browser_visual_qa':'not_run_browser_host_unavailable',
                 'cloud_deployment':'pending_accounts_and_repository'}
-        (ROOT/'local-only/docs/week1/system_verification.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
+        (ROOT/'local-only/reports/data/system_verification.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
         print(json.dumps(report,ensure_ascii=False,indent=2))
 
 

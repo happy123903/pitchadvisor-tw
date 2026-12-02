@@ -6,8 +6,8 @@ import { fetchJson } from './network'
 import { validateDemo } from './demo'
 import type { DemoBundle } from './demo'
 import './style.css'
-import './week2.css'
-import './week3.css'
+import './analysis.css'
+import './presentation.css'
 
 type Player = { id: string; name: string; role: 'pitcher' | 'batter'; hand: string | null; sample_count: number }
 type Task = 'pitch' | 'zone' | 'result'
@@ -79,11 +79,11 @@ function ModelEvidence({ summary, pending }: { summary: ModelSummary | null; pen
     <details className="analysis-details">
       <summary>模型比較</summary>
       <div className="details-content">
-        {pending ? <p className="subtle">正在讀取模型比較。</p> : !info ? <p className="muted-message">此版本尚未提供模型比較。</p> : <>
+        {pending ? <p className="subtle">正在讀取模型比較。</p> : !info ? <p className="muted-message">此模型尚未提供模型比較。</p> : <>
           <div className="model-decision">
             <span className="chip">目前採用</span>
-            <strong>{candidateNames[info.selected_candidate || ''] || info.selected_candidate || summary?.model_name || summary?.model_version}</strong>
-            <p>{info.selection_reason || '此版本尚未提供模型採用說明。'}</p>
+            <strong>{candidateNames[info.selected_candidate || ''] || info.selected_candidate || summary?.model_name || '配球分析模型'}</strong>
+            <p>{info.selection_reason || '此模型尚未提供模型採用說明。'}</p>
             {info.selection_rule && <small>{info.selection_rule}</small>}
           </div>
           {candidates.length > 0 && <>
@@ -107,14 +107,14 @@ function ModelEvidence({ summary, pending }: { summary: ModelSummary | null; pen
               </table>
             </div>
           </>}
-          <p className="chart-note">訓練樣本 {integer(info.training_rows)} 筆。{info.test_evaluated === false ? '此模型於最終測試前凍結，測試結果請見下方報告。' : info.test_evaluated === true ? '此版本的最終測試結果請見下方報告。' : '最終測試狀態未提供。'}</p>
+          <p className="chart-note">訓練樣本 {integer(info.training_rows)} 筆。{info.test_evaluated === false ? '此模型於最終測試前凍結，測試結果請見下方報告。' : info.test_evaluated === true ? '此模型的最終測試結果請見下方報告。' : '最終測試狀態未提供。'}</p>
         </>}
       </div>
     </details>
     <details className="analysis-details">
       <summary>校準稽核</summary>
       <div className="details-content">
-        {pending ? <p className="subtle">正在讀取校準稽核。</p> : !summary?.capabilities?.conformal || !audit ? <p className="muted-message">此版本尚未提供校準稽核與預測集合。</p> : <>
+        {pending ? <p className="subtle">正在讀取校準稽核。</p> : !summary?.capabilities?.conformal || !audit ? <p className="muted-message">此模型尚未提供校準稽核與預測集合。</p> : <>
           <p className="subtle">目標覆蓋率 {percent(calibration?.target_coverage)}。實測覆蓋率與平均集合大小來自獨立保留的稽核資料，實際覆蓋率可能隨時間下降。</p>
           <p className="table-hint">可左右滑動查看完整表格。</p>
           <div className="table-wrap" tabIndex={0} role="region" aria-label="校準稽核表">
@@ -197,8 +197,7 @@ function FinalEvaluation({ evaluation, unavailable }: { evaluation: Evaluation |
           {selected.pitch.log_loss >= pitcherBaseline.log_loss ? '投手收縮頻率基準在此項指標相同或較佳。' : '凍結模型在此項指標較佳。'}
         </p>}
         <details>
-          <summary>測試版本與限制</summary>
-          <p>模型版本 {evaluation.frozen_bundle.model_version}<br />SHA-256 <code>{evaluation.frozen_bundle.sha256}</code></p>
+          <summary>評估方法與限制</summary>
           {!!evaluation.limitations?.length && <ul>{evaluation.limitations.map((item, index) => <li key={index}>{item}</li>)}</ul>}
         </details>
       </>}
@@ -581,7 +580,7 @@ function App() {
                           {set.labels.length ? set.labels.map(label => <span key={String(label)}>{labelFor(task, label)}</span>) : <em>本次沒有符合門檻的候選。</em>}
                         </div> : <p>這項預測目前沒有可用的集合門檻。</p>}
                       </div>
-                    })}</div> : <p className="muted-message">此版本未提供已校準的預測集合。</p>}
+                    })}</div> : <p className="muted-message">此模型未提供已校準的預測集合。</p>}
                     {currentPrediction.warnings.length > 0 && <details className="analysis-details">
                       <summary>資料限制</summary>
                       <ul className="details-content">{currentPrediction.warnings.map((warning, i) => <li key={i}>{warning}</li>)}</ul>
@@ -590,12 +589,9 @@ function App() {
                       <summary>技術詳情</summary>
                       <div className="details-content">
                         <dl className="result-meta">
-                          <div><dt>模型版本</dt><dd>{currentPrediction.model_version}</dd></div>
-                          <div><dt>資料版本</dt><dd>{currentPrediction.data_version}</dd></div>
-                          <div><dt>資料來源</dt><dd>{isFixed ? '網站附帶的示範案例' : currentPrediction.source_mode === 'supabase_verified_snapshot' ? 'Supabase 版本已核對' : currentPrediction.source_mode === 'local_snapshot' ? '本機模型快照' : '雲端未核對，使用本機快照'}</dd></div>
+                          <div><dt>資料來源</dt><dd>{isFixed ? '網站附帶的示範案例' : currentPrediction.source_mode === 'supabase_verified_snapshot' ? '雲端資料已核對' : currentPrediction.source_mode === 'local_snapshot' ? '本機模型快照' : '雲端未核對，使用本機快照'}</dd></div>
                           <div><dt>運算時間</dt><dd>{currentPrediction.elapsed_ms} ms</dd></div>
-                          {fixedCases?.bundle_sha256 && <div><dt>模型 SHA-256</dt><dd><code>{fixedCases.bundle_sha256}</code></dd></div>}
-                          <div><dt>打者條件特徵</dt><dd>{capabilities?.batter_conditioned_model ? '已提供' : '此版本未提供'}</dd></div>
+                          <div><dt>打者條件特徵</dt><dd>{capabilities?.batter_conditioned_model ? '已提供' : '此模型未提供'}</dd></div>
                         </dl>
                         {isFixed && selectedCase?.description && <p>{selectedCase.description}</p>}
                       </div>

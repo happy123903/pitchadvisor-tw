@@ -12,7 +12,7 @@ services:
       - key: PYTHONUNBUFFERED
         value: "1"
       - key: MODEL_BUNDLE_DIR
-        value: artifacts/week2
+        value: artifacts/model
       - key: MODEL_VERSION
         value: week2-sequence-v1
       - key: ALLOWED_ORIGINS

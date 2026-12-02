@@ -1,4 +1,4 @@
-"""Rebuild week-one processed data, audit, baseline and deployment bundle."""
+"""Rebuild baseline processed data, audit, baseline and deployment bundle."""
 from __future__ import annotations
 
 import hashlib
@@ -27,7 +27,7 @@ def write_json(path, obj):
 
 
 def main():
-    processed, docs, bundle = ROOT/'local-only/data/processed', ROOT/'local-only/docs/week1', ROOT/'artifacts/baseline'
+    processed, docs, bundle = ROOT/'local-only/data/processed', ROOT/'local-only/reports/data', ROOT/'artifacts/baseline'
     for path in [processed,docs,bundle]:
         path.mkdir(parents=True,exist_ok=True)
     print('Flattening original game files ...',flush=True)
@@ -76,7 +76,7 @@ def main():
             'Runner entries lack starting/ending base; uncertain intermediate bases are masked.',
             'Incomplete half innings are excluded from run-expectancy targets.',
             'Player identity is resolved from each game/team/role box score; names are never globally merged.',
-            'Week-one prediction is pitcher/count baseline; batter and sequence modeling are scheduled for week two.',
+            'This baseline uses pitcher/count frequencies; the deployed model additionally uses batter and pitch-history features.',
         ]}
     write_json(docs/'data_audit.json',summary)
     write_json(ROOT/'artifacts/public/data_audit.json',summary)
@@ -101,7 +101,7 @@ def main():
     ax.set(xlim=(-160,160),ylim=(-190,190),xlabel='X (pitcher view)',ylabel='Y',title='Training only: called strike / ball')
     ax.legend();fig.tight_layout();fig.savefig(docs/'training_coordinate_noise.png',dpi=160);plt.close(fig)
     report = [
-        '# 第一週資料與基準成果', '',
+        '# 資料整理與基準分析', '',
         '來源：[主辦方官網](https://blog.rebas.tw/articles/4136) → [Rebas Open Data](https://github.com/rebas-tw/rebas.tw-open-data)。',
         '', f'共 {len(games):,} 場例行賽、{len(pitches):,} 筆投球事件；日期 {games.date.min()} 至 {games.date.max()}。',
         '只讀取單場 JSON；ZIP 內合併檔不重複計算。未納入季後挑戰賽、台灣大賽或 2026 年資料。','',
@@ -111,7 +111,7 @@ def main():
     report += ['', '![年度資料品質](data_overview.png)','', '## 時間切分','',
         f'- 訓練：2023 年及 {split_info["validation_start"]} 以前的 2024 年完整比賽。',
         f'- 驗證：{split_info["validation_start"]} 至 {split_info["calibration_start"]} 以前。',
-        f'- 校準：{split_info["calibration_start"]} 起的 2024 年比賽，保留供第二週使用。',
+        f'- 校準：{split_info["calibration_start"]} 起的 2024 年比賽，保留供獨立校準使用。',
         '- 測試：2025 年完整保留，本週未計算模型測試成績。',
         '- 以 2024 年比賽日期的 70%／85% 分位分界；同日比賽不跨集合，分界不依標籤調整。',
         '', '## 驗證集球種預測','', '| 基準 | 筆數 | Log loss | Top-1 | Top-2 |','|---|---:|---:|---:|---:|']
@@ -131,7 +131,7 @@ def main():
         '- 推薦以訓練期狀態價值與歷史候選失分變化平滑排序；稀疏情境主要依賴較大群體，並非因果策略效果。',
         '', '![訓練資料落點診斷](training_coordinate_noise.png)','',
         '詳細機讀結果：`data_audit.json`、`split_manifest.json`、`baseline_metrics.json`。',
-        '重跑：在專案根目錄執行 `.venv\\Scripts\\python.exe scripts/build_week1.py`。','']
+        '重跑：在專案根目錄執行 `.venv\\Scripts\\python.exe scripts/prepare_data.py`。','']
     (docs/'RESULTS.md').write_text('\n'.join(report),encoding='utf-8')
     print(json.dumps({'games':len(games),'pitches':len(pitches),'training':model['training_pitches'],
                       'cutoff':model['data_cutoff'],'bundle_bytes':(bundle/'model.json').stat().st_size,

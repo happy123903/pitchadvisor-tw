@@ -8,7 +8,7 @@ import numpy as np
 
 from src.baseline import Baseline, distribution, key
 from src.domain import PITCH_NAMES, RESULTS, ZONE_NAMES
-from src.week2_features import request_batch
+from src.features import request_batch
 
 
 def softmax(logits):
@@ -84,7 +84,7 @@ def conditional_distributions(payload, batch, pitches, zones):
     return softmax(joined @ weights['conditional_head.weight'].T + weights['conditional_head.bias'])
 
 
-class Week2Model:
+class PitchModel:
     def __init__(self, model):
         self.model = model
         self.labels = model['labels']
@@ -125,7 +125,7 @@ class Week2Model:
         repeated = batch.subset(np.zeros(len(candidates), dtype=int)) if len(batch.frame) else None
         # Request batches have no dataframe rows; repeat the arrays directly.
         if repeated is None:
-            from src.week2_features import FeatureBatch
+            from src.features import FeatureBatch
             repeated = FeatureBatch(*(np.repeat(getattr(batch, name), len(candidates), axis=0)
                                       for name in ['ids', 'context', 'tokens', 'lengths', 'pitch', 'zone', 'result']),
                                     batch.frame)

@@ -148,7 +148,7 @@ def main():
             report['checks']['fixed_cases'] = {'n': len(cases['cases']), 'bundle_sha256': cases['bundle_sha256'], 'mode': cases['mode']}
             metadata = client.get('/api/metadata').json()
             people = client.get('/api/players').json()['players']
-            model = json.loads((ROOT / 'artifacts/week2/model.json').read_text(encoding='utf-8'))
+            model = json.loads((ROOT / 'artifacts/model/model.json').read_text(encoding='utf-8'))
             assert metadata['calibration']['temperature'] == model['calibration']['temperature']
             assert metadata['calibration']['thresholds'] == model['calibration']['thresholds']
             report['checks']['metadata'] = {'players': len(people), 'model_version': metadata['model_version'],
@@ -195,7 +195,7 @@ def main():
     report['cleanup'] = {'all_owned_python_processes_stopped': True, 'loopback_port_closed': True, 'ownership_record_removed': True}
     report['package']['runtime_smoke'] = verify_packaged_runtime()
     report['passed'] = True
-    output = ROOT / 'local-only/docs/week3/offline_verification.json'
+    output = ROOT / 'local-only/reports/evaluation/offline_verification.json'
     output.write_bytes((json.dumps(report, ensure_ascii=False, indent=2) + '\n').encode('utf-8'))
     print(json.dumps({'passed': True, 'report': str(output.relative_to(ROOT)),
                       'real_server_working_set_bytes': report['actual_server_working_set_bytes'],

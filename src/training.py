@@ -1,4 +1,4 @@
-"""Fixed-budget, train/validation/calibration-only week-two experiments.
+"""Fixed-budget, train/validation/calibration-only model experiments.
 
 PyTorch is a training dependency only. The deployed artifact contains native
 LightGBM text or NumPy GRU parameters, with independent temperature/conformal
@@ -16,8 +16,8 @@ import numpy as np
 import pandas as pd
 
 from src.baseline import Baseline, distribution, key
-from src.week2_features import HISTORY_RESULTS, FeatureBatch, build_batch, fit_encoder
-from src.week2_model import conditional_distributions, raw_distributions, temperature_scale
+from src.features import HISTORY_RESULTS, FeatureBatch, build_batch, fit_encoder
+from src.model import conditional_distributions, raw_distributions, temperature_scale
 
 TASKS = ('pitch', 'zone', 'result')
 SEED = 20261110
@@ -308,7 +308,7 @@ def write_results(report, report_dir):
     report_dir = Path(report_dir)
     def number(value, percent=False):
         return '—' if value is None else (f'{value:.2%}' if percent else f'{value:.6f}')
-    lines = ['# 第二週模型比較與校準成果', '',
+    lines = ['# 模型比較與校準結果', '',
              '本文件由實際訓練輸出的 `metrics.json` 自動產生。2025 最終測試集未載入、未打分、未選模或校準。', '',
              'Smoke：' + str(report['smoke']) + '；實驗 seed：' + str(report['seed']) + '。', '',
              '## 相同驗證樣本的三任務比較', '',
@@ -379,7 +379,7 @@ def run(root, output, report_dir, *, smoke=False, threads=4, epochs=10, rounds=1
     # The parquet reader itself never materializes the 2025 test partition.
     frame = pd.read_parquet(root / 'local-only/data/processed/pitches.parquet', filters=[('year', '<=', 2024)])
     if frame.year.gt(2024).any() or frame.split.eq('test').any():
-        raise AssertionError('2025 holdout entered week-two pipeline')
+        raise AssertionError('2025 holdout entered model pipeline')
     baseline = json.loads((root / 'artifacts/baseline/model.json').read_text(encoding='utf-8'))
     train_frame = frame.loc[frame.split.eq('train')]
     validation_frame = frame.loc[frame.split.eq('validation')]
